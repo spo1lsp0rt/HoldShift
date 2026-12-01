@@ -1,0 +1,85 @@
+{
+    "name": "HoldShiftControls",
+    "maps": [
+        {
+            "name": "Player",
+            "id": "bd37ea2c-bde0-45ec-a2a2-cf5dd8ce93a6",
+            "actions": [
+                {
+                    "name": "Hold",
+                    "type": "Button",
+                    "id": "d0fc0af1-76ca-43e7-8b4d-f5c4fd65c83f",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": true
+                },
+                {
+                    "name": "PreviousTrack",
+                    "type": "Button",
+                    "id": "c18f83d3-5b17-4f39-a875-a884e42ab701",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": true
+                },
+                {
+                    "name": "NextTrack",
+                    "type": "Button",
+                    "id": "c18f83d3-5b17-4f39-a875-a884e42ab702",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": true
+                }
+            ],
+            "bindings": [
+                {
+                    "name": "",
+                    "id": "f703b15d-996b-4ddc-bb56-9f23f33494e4",
+                    "path": "<Keyboard>/leftShift",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Hold",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "9c2e3ea0-95de-4ef8-a4a0-b43787607b5d",
+                    "path": "<Keyboard>/rightShift",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Hold",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "c18f83d3-5b17-4f39-a875-a884e42ab711",
+                    "path": "<Keyboard>/leftArrow",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "PreviousTrack",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "c18f83d3-5b17-4f39-a875-a884e42ab712",
+                    "path": "<Keyboard>/rightArrow",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "NextTrack",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                }
+            ]
+        }
+    ],
+    "controlSchemes": []
+}

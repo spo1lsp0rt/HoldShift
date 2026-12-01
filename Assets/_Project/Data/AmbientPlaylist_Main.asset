@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d90d982e3434c414ab481849f28daf4e, type: 3}
+  m_Name: AmbientPlaylist_Main
+  m_EditorClassIdentifier: HoldShift.Runtime::HoldShift.Audio.AmbientPlaylistDefinition
+  tracks:
+  - {fileID: 8300000, guid: d90b8e40b7fa34a4b99635dfe45617ac, type: 3}
+  - {fileID: 8300000, guid: ae758c8e407443540bc36186f1057aec, type: 3}
+  - {fileID: 8300000, guid: a9a67da2dae713544b3f832ea0a88486, type: 3}
+  - {fileID: 8300000, guid: 13aa2d76a5a5d4f42b477c48e1c6b0b9, type: 3}
+  - {fileID: 8300000, guid: 253f379d2fd690b43b80703830cd9e4c, type: 3}
+  - {fileID: 8300000, guid: ea047bfe0099e8c4f81d493eb9f07441, type: 3}
+  - {fileID: 8300000, guid: 74302080690eb364781423d08d4c15ac, type: 3}
+  volume: 0.32
+  fadeInSeconds: 1.5
+  switchFadeDuration: 0.25
