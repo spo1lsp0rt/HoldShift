@@ -6,7 +6,9 @@ using HoldShift.Leaderboard;
 using HoldShift.UI;
 using TMPro;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
@@ -18,6 +20,31 @@ namespace HoldShift.Editor
         private static readonly Color Ink = new(0.035f, 0.045f, 0.06f, 1f);
         private static readonly Color Muted = new(0.25f, 0.32f, 0.38f, 0.9f);
         private static readonly Color Paper = new(0.99f, 0.99f, 0.985f, 0.98f);
+
+        public static void UpdateButtonStyles()
+        {
+            Scene scene = EditorSceneManager.OpenScene(ProjectSetup.MainScenePath, OpenSceneMode.Single);
+            int updatedCount = 0;
+            foreach (Button button in Object.FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (button.name != "Open Leaderboard" && button.name != "Close Leaderboard" && button.name != "Sync Now")
+                {
+                    continue;
+                }
+
+                float radius = Mathf.Min(20f, button.GetComponent<RectTransform>().rect.height * 0.3f);
+                ButtonStyleSetup.Apply(button, radius);
+                updatedCount++;
+            }
+
+            if (updatedCount != 3)
+            {
+                throw new InvalidOperationException($"Expected 3 leaderboard buttons, found {updatedCount}.");
+            }
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+        }
 
         public static void Create(HoldShiftGame game, ShiftInputController input, Transform canvas,
             TMP_FontAsset font)
@@ -32,7 +59,7 @@ namespace HoldShift.Editor
             Stretch(root.GetComponent<RectTransform>());
 
             Button openButton = CreateButton(root.transform, "Open Leaderboard", "TOP 10", font,
-                new Vector2(250f, 70f), 26f);
+                new Vector2(250f, 70f), 26f, true);
             SetRect(openButton.GetComponent<RectTransform>(), new Vector2(1f, 1f),
                 new Vector2(0.5f, 0.5f), new Vector2(250f, 70f), new Vector2(-155f, -60f));
 
@@ -43,7 +70,7 @@ namespace HoldShift.Editor
             CreateText(panel.transform, "Title", "LEADERBOARD", font, new Vector2(420f, 64f),
                 new Vector2(-30f, 300f), 40f, TextAlignmentOptions.Center, Ink);
             Button closeButton = CreateButton(panel.transform, "Close Leaderboard", "X", font,
-                new Vector2(58f, 58f), 28f);
+                new Vector2(58f, 58f), 28f, true);
             SetRect(closeButton.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f),
                 new Vector2(0.5f, 0.5f), new Vector2(58f, 58f), new Vector2(224f, 300f));
 
@@ -80,7 +107,7 @@ namespace HoldShift.Editor
             TMP_Text statusText = CreateText(panel.transform, "Status", "READY", font,
                 new Vector2(460f, 28f), new Vector2(0f, -290f), 16f, TextAlignmentOptions.Center, Muted);
             Button syncButton = CreateButton(panel.transform, "Sync Now", "SYNC NOW", font,
-                new Vector2(260f, 48f), 20f);
+                new Vector2(260f, 48f), 20f, true);
             SetRect(syncButton.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f),
                 new Vector2(0.5f, 0.5f), new Vector2(260f, 48f), new Vector2(0f, -334f));
 
@@ -180,7 +207,7 @@ namespace HoldShift.Editor
         }
 
         private static Button CreateButton(Transform parent, string name, string caption,
-            TMP_FontAsset font, Vector2 size, float fontSize)
+            TMP_FontAsset font, Vector2 size, float fontSize, bool outlined = false)
         {
             GameObject buttonObject = CreateUIObject(name, parent);
             SetRect(buttonObject.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f),
@@ -201,6 +228,10 @@ namespace HoldShift.Editor
             Navigation navigation = button.navigation;
             navigation.mode = Navigation.Mode.None;
             button.navigation = navigation;
+            if (outlined)
+            {
+                ButtonStyleSetup.Apply(button, Mathf.Min(20f, size.y * 0.3f));
+            }
             CreateText(buttonObject.transform, "Caption", caption, font,
                 size - new Vector2(16f, 4f), Vector2.zero, fontSize, TextAlignmentOptions.Center, Ink);
             return button;

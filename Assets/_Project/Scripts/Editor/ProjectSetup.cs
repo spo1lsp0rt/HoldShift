@@ -181,6 +181,7 @@ namespace HoldShift.Editor
             SetField(widget, "previousButton", previousButton);
             SetField(widget, "nextButton", nextButton);
             SetField(widget, "controls", controls);
+            VolumeControlSetup.Create(root.transform);
 
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, MusicWidgetPrefabPath);
             Object.DestroyImmediate(root);
@@ -226,6 +227,7 @@ namespace HoldShift.Editor
             Navigation navigation = button.navigation;
             navigation.mode = Navigation.Mode.None;
             button.navigation = navigation;
+            ButtonStyleSetup.Apply(button, 19f);
 
             TMP_Text icon = CreateMusicText(buttonObject.transform, "Icon", caption, font,
                 new Vector2(70f, 66f), Vector2.zero, 42f);

@@ -22,8 +22,13 @@ namespace HoldShift.Audio
         public static AmbientPlaylistPlayer Instance { get; private set; }
         public static event Action<AmbientPlaylistPlayer> InstanceChanged;
 
-        public event Action<string> CurrentTrackChanged;
+        private const string VolumeKey = "HoldShift.MusicVolume";
+        private float lastAudibleVolume = 1f;
 
+        public event Action<string> CurrentTrackChanged;
+        public event Action<float> VolumeChanged;
+
+        public float Volume { get; private set; } = 1f;
         public int TrackCount => tracks.Length;
         public int CurrentIndex { get; private set; } = -1;
         public string CurrentTrackName
@@ -55,6 +60,8 @@ namespace HoldShift.Audio
             source.dopplerLevel = 0f;
             source.priority = 64;
             source.ignoreListenerPause = true;
+            Volume = Mathf.Clamp01(PlayerPrefs.GetFloat(VolumeKey, 1f));
+            lastAudibleVolume = Volume > 0f ? Volume : 1f;
             ApplyVolume();
             InstanceChanged?.Invoke(this);
         }
@@ -92,6 +99,30 @@ namespace HoldShift.Audio
         public void Previous()
         {
             RequestRelativeSwitch(-1);
+        }
+
+        public void SetVolume(float value)
+        {
+            float clamped = Mathf.Clamp01(value);
+            if (Mathf.Approximately(Volume, clamped))
+            {
+                return;
+            }
+
+            Volume = clamped;
+            if (Volume > 0f)
+            {
+                lastAudibleVolume = Volume;
+            }
+
+            PlayerPrefs.SetFloat(VolumeKey, Volume);
+            ApplyVolume();
+            VolumeChanged?.Invoke(Volume);
+        }
+
+        public void ToggleMute()
+        {
+            SetVolume(Volume > 0f ? 0f : lastAudibleVolume);
         }
 
         public static int WrapIndex(int index, int count)
@@ -234,7 +265,7 @@ namespace HoldShift.Audio
         {
             if (source != null)
             {
-                source.volume = (playlist != null ? playlist.Volume : 1f) * volumeEnvelope;
+                source.volume = (playlist != null ? playlist.Volume : 1f) * Volume * volumeEnvelope;
             }
         }
     }
