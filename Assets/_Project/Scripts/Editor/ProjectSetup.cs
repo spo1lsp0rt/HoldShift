@@ -30,7 +30,7 @@ namespace HoldShift.Editor
         private const string KeyPrefabPath = "Assets/_Project/Prefabs/UI/ShiftKey.prefab";
         private const string MusicWidgetPrefabPath = "Assets/_Project/Prefabs/UI/AmbientTrackWidget.prefab";
         private const string ControlsPath = "Assets/_Project/Settings/HoldShiftControls.inputactions";
-        private const string FontCharacters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789.KMBTe+-<>";
+        private const string FontCharacters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789.KMBTe+-<>_";
         private static readonly Color BackgroundColor = new(0.84f, 0.93f, 0.97f, 1f);
 
         [MenuItem("HoldShift/Setup Project")]
@@ -82,6 +82,8 @@ namespace HoldShift.Editor
             GameObject musicWidget = InstantiatePrefab(musicWidgetPrefab, canvas.transform);
             SetRect(musicWidget.GetComponent<RectTransform>(), new Vector2(0.5f, 0f),
                 new Vector2(0.5f, 0.5f), new Vector2(720f, 104f), new Vector2(0f, 76f));
+
+            LeaderboardSetup.Create(game, input, canvas.transform, font);
 
             CreateEventSystem();
             AudioSetup.Create(game);
