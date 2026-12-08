@@ -48,7 +48,8 @@ namespace HoldShift.Editor
             hoverHitArea.raycastTarget = false;
 
             Button muteButton = CreateMuteButton(root.transform);
-            VolumeIconGraphic volumeIcon = CreateIcon(muteButton.transform);
+            Image volumeIcon = IconSetup.Create(muteButton.transform, "Volume Icon",
+                "Icon_PictoIcon_Volume", new Vector2(36f, 36f));
 
             GameObject popupObject = CreateUIObject("Volume Popup", root.transform);
             RectTransform popupRoot = popupObject.GetComponent<RectTransform>();
@@ -72,6 +73,8 @@ namespace HoldShift.Editor
             SetField(control, "popupRoot", popupRoot);
             SetField(control, "hoverHitArea", hoverHitArea);
             SetField(control, "volumeIcon", volumeIcon);
+            SetField(control, "volumeSprite", IconSetup.Load("Icon_PictoIcon_Volume"));
+            SetField(control, "mutedVolumeSprite", IconSetup.Load("Icon_PictoIcon_Volume_Mute"));
             return control;
         }
 
@@ -86,29 +89,11 @@ namespace HoldShift.Editor
 
             Button button = buttonObject.AddComponent<Button>();
             button.targetGraphic = graphic;
-            ColorBlock colors = ColorBlock.defaultColorBlock;
-            colors.normalColor = Color.white;
-            colors.highlightedColor = new Color(0.84f, 0.93f, 0.97f, 1f);
-            colors.pressedColor = new Color(0.62f, 0.78f, 0.86f, 1f);
-            colors.selectedColor = colors.highlightedColor;
-            colors.disabledColor = new Color(1f, 1f, 1f, 0.4f);
-            button.colors = colors;
             Navigation navigation = button.navigation;
             navigation.mode = Navigation.Mode.None;
             button.navigation = navigation;
             ButtonStyleSetup.Apply(button, 19f);
             return button;
-        }
-
-        private static VolumeIconGraphic CreateIcon(Transform parent)
-        {
-            GameObject iconObject = CreateUIObject("Volume Icon", parent);
-            SetRect(iconObject.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(36f, 36f), Vector2.zero);
-            VolumeIconGraphic icon = iconObject.AddComponent<VolumeIconGraphic>();
-            icon.color = Ink;
-            icon.raycastTarget = false;
-            return icon;
         }
 
         private static Slider CreateSlider(Transform parent)

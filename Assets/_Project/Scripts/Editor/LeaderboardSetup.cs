@@ -8,7 +8,6 @@ using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
@@ -20,31 +19,6 @@ namespace HoldShift.Editor
         private static readonly Color Ink = new(0.035f, 0.045f, 0.06f, 1f);
         private static readonly Color Muted = new(0.25f, 0.32f, 0.38f, 0.9f);
         private static readonly Color Paper = new(0.99f, 0.99f, 0.985f, 0.98f);
-
-        public static void UpdateButtonStyles()
-        {
-            Scene scene = EditorSceneManager.OpenScene(ProjectSetup.MainScenePath, OpenSceneMode.Single);
-            int updatedCount = 0;
-            foreach (Button button in Object.FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-            {
-                if (button.name != "Open Leaderboard" && button.name != "Close Leaderboard" && button.name != "Sync Now")
-                {
-                    continue;
-                }
-
-                float radius = Mathf.Min(20f, button.GetComponent<RectTransform>().rect.height * 0.3f);
-                ButtonStyleSetup.Apply(button, radius);
-                updatedCount++;
-            }
-
-            if (updatedCount != 3)
-            {
-                throw new InvalidOperationException($"Expected 3 leaderboard buttons, found {updatedCount}.");
-            }
-
-            EditorSceneManager.MarkSceneDirty(scene);
-            EditorSceneManager.SaveScene(scene);
-        }
 
         public static void Create(HoldShiftGame game, ShiftInputController input, Transform canvas,
             TMP_FontAsset font)
@@ -69,8 +43,9 @@ namespace HoldShift.Editor
 
             CreateText(panel.transform, "Title", "LEADERBOARD", font, new Vector2(420f, 64f),
                 new Vector2(-30f, 300f), 40f, TextAlignmentOptions.Center, Ink);
-            Button closeButton = CreateButton(panel.transform, "Close Leaderboard", "X", font,
+            Button closeButton = CreateButton(panel.transform, "Close Leaderboard", string.Empty, font,
                 new Vector2(58f, 58f), 28f, true);
+            IconSetup.Create(closeButton.transform, "Icon", "Icon_PictoIcon_Cancel", new Vector2(32f, 32f));
             SetRect(closeButton.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f),
                 new Vector2(0.5f, 0.5f), new Vector2(58f, 58f), new Vector2(224f, 300f));
 
@@ -176,7 +151,7 @@ namespace HoldShift.Editor
                 new Vector2(580f, 30f), new Vector2(0f, -48f), 16f, TextAlignmentOptions.Center,
                 new Color(0.65f, 0.12f, 0.18f, 1f));
             Button confirmButton = CreateButton(panel.transform, "Confirm Name", "START SHIFTING", font,
-                new Vector2(470f, 76f), 28f);
+                new Vector2(470f, 76f), 28f, true);
             SetRect(confirmButton.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f),
                 new Vector2(0.5f, 0.5f), new Vector2(470f, 76f), new Vector2(0f, -135f));
 
@@ -218,13 +193,6 @@ namespace HoldShift.Editor
 
             Button button = buttonObject.AddComponent<Button>();
             button.targetGraphic = graphic;
-            ColorBlock colors = ColorBlock.defaultColorBlock;
-            colors.normalColor = Color.white;
-            colors.highlightedColor = new Color(0.84f, 0.93f, 0.97f, 1f);
-            colors.pressedColor = new Color(0.62f, 0.78f, 0.86f, 1f);
-            colors.selectedColor = colors.highlightedColor;
-            colors.disabledColor = new Color(1f, 1f, 1f, 0.4f);
-            button.colors = colors;
             Navigation navigation = button.navigation;
             navigation.mode = Navigation.Mode.None;
             button.navigation = navigation;
@@ -232,8 +200,11 @@ namespace HoldShift.Editor
             {
                 ButtonStyleSetup.Apply(button, Mathf.Min(20f, size.y * 0.3f));
             }
-            CreateText(buttonObject.transform, "Caption", caption, font,
-                size - new Vector2(16f, 4f), Vector2.zero, fontSize, TextAlignmentOptions.Center, Ink);
+            if (!string.IsNullOrEmpty(caption))
+            {
+                CreateText(buttonObject.transform, "Caption", caption, font,
+                    size - new Vector2(16f, 4f), Vector2.zero, fontSize, TextAlignmentOptions.Center, Ink);
+            }
             return button;
         }
 

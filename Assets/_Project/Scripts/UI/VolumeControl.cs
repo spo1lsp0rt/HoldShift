@@ -15,7 +15,9 @@ namespace HoldShift.UI
         [SerializeField] private CanvasGroup popup;
         [SerializeField] private RectTransform popupRoot;
         [SerializeField] private Graphic hoverHitArea;
-        [SerializeField] private VolumeIconGraphic volumeIcon;
+        [SerializeField] private Image volumeIcon;
+        [SerializeField] private Sprite volumeSprite;
+        [SerializeField] private Sprite mutedVolumeSprite;
         [SerializeField, Min(0f)] private float hideDelay = 0.12f;
         [SerializeField, Min(0.01f)] private float animationDuration = 0.14f;
 
@@ -132,7 +134,11 @@ namespace HoldShift.UI
             volumeSlider?.SetValueWithoutNotify(value);
             if (volumeIcon != null)
             {
-                volumeIcon.Volume = value;
+                Sprite sprite = value <= 0.001f ? mutedVolumeSprite : volumeSprite;
+                if (sprite != null)
+                {
+                    volumeIcon.sprite = sprite;
+                }
             }
         }
 

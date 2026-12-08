@@ -7,23 +7,10 @@ namespace HoldShift.Editor
 {
     public static class ButtonStyleSetup
     {
-        private static readonly Color Ink = new(0.035f, 0.045f, 0.06f, 1f);
-        private static readonly Color Hover = new(0.84313726f, 0.84313726f, 0.84313726f, 1f);
+        private const string ProfilePath = "Assets/_Project/Data/UIVisualProfile.asset";
 
-        [MenuItem("HoldShift/Update Button Styles")]
-        public static void UpdateAll()
+        public static void Apply(Button button, float cornerRadius)
         {
-            VolumeControlSetup.UpdatePrefab();
-            LeaderboardSetup.UpdateButtonStyles();
-        }
-
-        public static void Apply(Button button, float cornerRadius, float outlineThickness = 4f)
-        {
-            ColorBlock colors = button.colors;
-            colors.highlightedColor = Hover;
-            colors.selectedColor = Hover;
-            button.colors = colors;
-
             Transform outline = button.transform.Find("Outline");
             if (outline == null)
             {
@@ -45,11 +32,25 @@ namespace HoldShift.Editor
                 graphic = outline.gameObject.AddComponent<RoundedRectangleGraphic>();
             }
 
-            graphic.CornerRadius = cornerRadius;
-            graphic.OutlineThickness = outlineThickness;
-            graphic.Filled = false;
-            graphic.color = Ink;
-            graphic.raycastTarget = false;
+            ThemedButton themedButton = button.GetComponent<ThemedButton>();
+            if (themedButton == null)
+            {
+                themedButton = button.gameObject.AddComponent<ThemedButton>();
+            }
+            themedButton.Configure(GetOrCreateProfile(), graphic, cornerRadius);
+            EditorUtility.SetDirty(themedButton);
+        }
+
+        private static UIVisualProfile GetOrCreateProfile()
+        {
+            UIVisualProfile profile = AssetDatabase.LoadAssetAtPath<UIVisualProfile>(ProfilePath);
+            if (profile == null)
+            {
+                profile = ScriptableObject.CreateInstance<UIVisualProfile>();
+                AssetDatabase.CreateAsset(profile, ProfilePath);
+                AssetDatabase.SaveAssets();
+            }
+            return profile;
         }
     }
 }

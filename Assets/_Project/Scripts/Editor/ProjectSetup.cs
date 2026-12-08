@@ -171,10 +171,10 @@ namespace HoldShift.Editor
             trackName.fontSizeMax = 28f;
             trackName.overflowMode = TextOverflowModes.Ellipsis;
 
-            Button previousButton = CreateTrackButton(root.transform, font, "Previous Track", "<",
-                new Vector2(-304f, 0f));
-            Button nextButton = CreateTrackButton(root.transform, font, "Next Track", ">",
-                new Vector2(304f, 0f));
+            Button previousButton = CreateTrackButton(root.transform, "Previous Track",
+                "Icon_PictoIcon_Control_Prev", new Vector2(-304f, 0f));
+            Button nextButton = CreateTrackButton(root.transform, "Next Track",
+                "Icon_PictoIcon_Control_Next", new Vector2(304f, 0f));
 
             AmbientTrackWidget widget = root.AddComponent<AmbientTrackWidget>();
             SetField(widget, "trackName", trackName);
@@ -205,8 +205,8 @@ namespace HoldShift.Editor
             return text;
         }
 
-        private static Button CreateTrackButton(Transform parent, TMP_FontAsset font, string name,
-            string caption, Vector2 position)
+        private static Button CreateTrackButton(Transform parent, string name,
+            string iconFileName, Vector2 position)
         {
             GameObject buttonObject = CreateUIObject(name, parent);
             SetRect(buttonObject.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f),
@@ -217,21 +217,12 @@ namespace HoldShift.Editor
 
             Button button = buttonObject.AddComponent<Button>();
             button.targetGraphic = graphic;
-            ColorBlock colors = ColorBlock.defaultColorBlock;
-            colors.normalColor = Color.white;
-            colors.highlightedColor = new Color(0.84f, 0.93f, 0.97f, 1f);
-            colors.pressedColor = new Color(0.62f, 0.78f, 0.86f, 1f);
-            colors.selectedColor = colors.highlightedColor;
-            colors.disabledColor = new Color(1f, 1f, 1f, 0.4f);
-            button.colors = colors;
             Navigation navigation = button.navigation;
             navigation.mode = Navigation.Mode.None;
             button.navigation = navigation;
             ButtonStyleSetup.Apply(button, 19f);
 
-            TMP_Text icon = CreateMusicText(buttonObject.transform, "Icon", caption, font,
-                new Vector2(70f, 66f), Vector2.zero, 42f);
-            icon.color = new Color(0.035f, 0.045f, 0.06f, 1f);
+            IconSetup.Create(buttonObject.transform, "Icon", iconFileName, new Vector2(42f, 42f));
             return button;
         }
 
