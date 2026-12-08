@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Linq;
+using HoldShift.Core;
 using UnityEngine;
 
 namespace HoldShift.Audio
@@ -22,7 +23,6 @@ namespace HoldShift.Audio
         public static AmbientPlaylistPlayer Instance { get; private set; }
         public static event Action<AmbientPlaylistPlayer> InstanceChanged;
 
-        private const string VolumeKey = "HoldShift.MusicVolume";
         private float lastAudibleVolume = 1f;
 
         public event Action<string> CurrentTrackChanged;
@@ -60,7 +60,7 @@ namespace HoldShift.Audio
             source.dopplerLevel = 0f;
             source.priority = 64;
             source.ignoreListenerPause = true;
-            Volume = Mathf.Clamp01(PlayerPrefs.GetFloat(VolumeKey, 1f));
+            Volume = PersistentSave.Data.musicVolume;
             lastAudibleVolume = Volume > 0f ? Volume : 1f;
             ApplyVolume();
             InstanceChanged?.Invoke(this);
@@ -115,7 +115,8 @@ namespace HoldShift.Audio
                 lastAudibleVolume = Volume;
             }
 
-            PlayerPrefs.SetFloat(VolumeKey, Volume);
+            PersistentSave.Data.musicVolume = Volume;
+            PersistentSave.Save();
             ApplyVolume();
             VolumeChanged?.Invoke(Volume);
         }

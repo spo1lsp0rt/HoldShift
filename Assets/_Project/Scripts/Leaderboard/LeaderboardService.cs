@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Globalization;
 using System.Text;
+using HoldShift.Core;
 using HoldShift.Gameplay;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -11,12 +12,6 @@ namespace HoldShift.Leaderboard
     [DisallowMultipleComponent]
     public sealed class LeaderboardService : MonoBehaviour
     {
-        private const string NameKey = "HoldShift.PlayerName";
-        private const string PlayerIdKey = "HoldShift.PlayerId";
-        private const string EditTokenKey = "HoldShift.EditToken";
-        private const string BestScoreKey = "HoldShift.BestScore";
-        private const string SyncedScoreKey = "HoldShift.SyncedScore";
-
         [SerializeField] private HoldShiftGame game;
         [SerializeField] private SupabaseSettings settings;
 
@@ -41,12 +36,32 @@ namespace HoldShift.Leaderboard
 
         private void Awake()
         {
-            PlayerName = PlayerPrefs.GetString(NameKey, string.Empty);
-            playerId = GetOrCreateId(PlayerIdKey, "D");
-            editToken = GetOrCreateId(EditTokenKey, "N");
-            bestScore = ReadScore(BestScoreKey);
+            PersistentSaveData save = PersistentSave.Data;
+            PlayerName = save.playerName;
+            playerId = save.playerId;
+            editToken = save.editToken;
+
+            bool createdCredentials = false;
+            if (string.IsNullOrWhiteSpace(playerId))
+            {
+                playerId = Guid.NewGuid().ToString("D");
+                save.playerId = playerId;
+                createdCredentials = true;
+            }
+            if (string.IsNullOrWhiteSpace(editToken))
+            {
+                editToken = Guid.NewGuid().ToString("N");
+                save.editToken = editToken;
+                createdCredentials = true;
+            }
+            if (createdCredentials)
+            {
+                PersistentSave.Save();
+            }
+
+            bestScore = ReadScore(save.bestScore);
             savedScore = bestScore;
-            syncedScore = ReadScore(SyncedScoreKey);
+            syncedScore = ReadScore(save.syncedScore);
             SetStatus(settings != null && settings.IsConfigured ? "READY" : "OFFLINE MODE");
         }
 
@@ -94,8 +109,8 @@ namespace HoldShift.Leaderboard
             {
                 PlayerName = normalized;
                 nameDirty = true;
-                PlayerPrefs.SetString(NameKey, PlayerName);
-                PlayerPrefs.Save();
+                PersistentSave.Data.playerName = PlayerName;
+                PersistentSave.Save();
             }
 
             RefreshLeaderboard();
@@ -206,8 +221,8 @@ namespace HoldShift.Leaderboard
                     double submittedScore = JsonUtility.FromJson<SubmitScoreRequest>(json).p_score;
                     syncedScore = Math.Max(syncedScore, submittedScore);
                     nameDirty = false;
-                    PlayerPrefs.SetString(SyncedScoreKey, syncedScore.ToString("R", CultureInfo.InvariantCulture));
-                    PlayerPrefs.Save();
+                    PersistentSave.Data.syncedScore = syncedScore.ToString("R", CultureInfo.InvariantCulture);
+                    PersistentSave.Save();
                 }
 
                 SetStatus("ONLINE");
@@ -258,29 +273,15 @@ namespace HoldShift.Leaderboard
             }
 
             savedScore = bestScore;
-            PlayerPrefs.SetString(BestScoreKey, bestScore.ToString("R", CultureInfo.InvariantCulture));
-            PlayerPrefs.Save();
+            PersistentSave.Data.bestScore = bestScore.ToString("R", CultureInfo.InvariantCulture);
+            PersistentSave.Save();
         }
 
-        private static string GetOrCreateId(string key, string format)
+        private static double ReadScore(string value)
         {
-            string value = PlayerPrefs.GetString(key, string.Empty);
-            if (!string.IsNullOrWhiteSpace(value))
-            {
-                return value;
-            }
-
-            value = Guid.NewGuid().ToString(format);
-            PlayerPrefs.SetString(key, value);
-            PlayerPrefs.Save();
-            return value;
-        }
-
-        private static double ReadScore(string key)
-        {
-            return double.TryParse(PlayerPrefs.GetString(key, "0"), NumberStyles.Float,
-                CultureInfo.InvariantCulture, out double value) && value >= 0d && !double.IsInfinity(value)
-                ? value
+            return double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture,
+                out double score) && score >= 0d && !double.IsInfinity(score)
+                ? score
                 : 0d;
         }
     }
